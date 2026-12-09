@@ -4,6 +4,8 @@ import { TagsService } from '../../services/tags.service';
 import { ArticleListConfig } from '../../models/article-list-config.model';
 import { NgClass } from '@angular/common';
 import { ArticleListComponent } from '../../components/article-list.component';
+import { ReadingListComponent } from '../../components/reading-list.component';
+import { BookmarkService } from '../../services/bookmarks.service';
 import { combineLatest } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { UserService } from '../../../../core/auth/services/user.service';
@@ -15,10 +17,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'app-home-page',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  imports: [NgClass, ArticleListComponent, RxLet, IfAuthenticatedDirective, RouterLink],
+  imports: [NgClass, ArticleListComponent, ReadingListComponent, RxLet, IfAuthenticatedDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class HomeComponent implements OnInit {
+  readonly bookmarkService = inject(BookmarkService);
   isAuthenticated = signal(false);
   listConfig = signal<ArticleListConfig>({
     type: 'all',
@@ -30,6 +33,7 @@ export default class HomeComponent implements OnInit {
     .pipe(tap(() => this.tagsLoaded.set(true)));
   tagsLoaded = signal(false);
   isFollowingFeed = signal(false);
+  isReadingList = signal(false);
   destroyRef = inject(DestroyRef);
 
   constructor(
@@ -54,6 +58,13 @@ export default class HomeComponent implements OnInit {
           return;
         }
 
+        if (!tag && feed === 'bookmarks') {
+          this.isReadingList.set(true);
+          this.isFollowingFeed.set(false);
+          this.listConfig.set({ type: 'bookmarks', filters: {} });
+          return;
+        }
+
         let type: string;
         let filters: { tag?: string } = {};
 
@@ -66,6 +77,7 @@ export default class HomeComponent implements OnInit {
           type = 'all';
         }
 
+        this.isReadingList.set(false);
         this.currentPage.set(page);
         this.listConfig.set({ type, filters });
         this.isFollowingFeed.set(type === 'feed');

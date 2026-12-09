@@ -37,19 +37,34 @@
                 Global Feed
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                [ngClass]="{ active: isReadingList() }"
+                routerLink="/"
+                [queryParams]="{ feed: 'bookmarks' }"
+                data-testid="reading-list-tab"
+              >
+                Reading List ({{ bookmarkService.count() }})
+              </a>
+            </li>
             <li class="nav-item" [hidden]="!listConfig().filters.tag">
               <a class="nav-link active"> <i class="ion-pound"></i> {{ listConfig().filters.tag }} </a>
             </li>
           </ul>
         </div>
 
-        <app-article-list
-          [limit]="10"
-          [config]="listConfig()"
-          [currentPage]="currentPage()"
-          [isFollowingFeed]="isFollowingFeed()"
-          (pageChange)="onPageChange($event)"
-        />
+        @if (isReadingList()) {
+          <app-reading-list />
+        } @else {
+          <app-article-list
+            [limit]="10"
+            [config]="listConfig()"
+            [currentPage]="currentPage()"
+            [isFollowingFeed]="isFollowingFeed()"
+            (pageChange)="onPageChange($event)"
+          />
+        }
       </div>
 
       <div class="col-md-3" *rxLet="tags$; let tags">

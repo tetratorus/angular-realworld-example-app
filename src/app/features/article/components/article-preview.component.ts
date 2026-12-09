@@ -4,15 +4,19 @@ import { ArticleMetaComponent } from './article-meta.component';
 import { RouterLink } from '@angular/router';
 
 import { FavoriteButtonComponent } from './favorite-button.component';
+import { BookmarkButtonComponent } from './bookmark-button.component';
 
 @Component({
   selector: 'app-article-preview',
   template: `
     <div class="article-preview">
       <app-article-meta [article]="article()">
-        <app-favorite-button [article]="article()" (toggle)="toggleFavorite($event)" class="pull-xs-right">
-          {{ article().favoritesCount }}
-        </app-favorite-button>
+        <div class="pull-xs-right article-preview-actions">
+          <app-bookmark-button [article]="article()" />
+          <app-favorite-button [article]="article()" (toggle)="toggleFavorite($event)">
+            {{ article().favoritesCount }}
+          </app-favorite-button>
+        </div>
       </app-article-meta>
 
       <a [routerLink]="['/article', article().slug]" class="preview-link">
@@ -29,7 +33,14 @@ import { FavoriteButtonComponent } from './favorite-button.component';
       </a>
     </div>
   `,
-  imports: [ArticleMetaComponent, FavoriteButtonComponent, RouterLink],
+  styles: `
+    .article-preview-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+  `,
+  imports: [ArticleMetaComponent, BookmarkButtonComponent, FavoriteButtonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticlePreviewComponent {
